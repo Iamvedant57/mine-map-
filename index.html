@@ -1,35 +1,114 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CRAFTMAP — Explore the real world</title>
-<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#182516">
+<title>CRAFTMAP — Earth, Block by Block</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
-:root{--ink:#e9f2d0;--muted:#a6b58c;--panel:rgba(20,35,24,.92);--line:#71845a;--lime:#b6d66b;--wood:#805b37}
-*{box-sizing:border-box}body{margin:0;background:#17251b;color:var(--ink);font:14px/1.4 system-ui,Segoe UI,sans-serif;overflow:hidden}#map{position:absolute;inset:0}.top{position:absolute;z-index:2;top:16px;left:16px;display:flex;gap:10px;align-items:center}.brand,.panel,.controls{background:var(--panel);border:2px solid var(--line);box-shadow:5px 5px 0 #101a13;border-radius:8px}.brand{padding:10px 14px;font-weight:900;letter-spacing:2px;font-size:18px}.brand span{color:var(--lime)}.search{display:flex;gap:6px;padding:7px;background:var(--panel);border:2px solid var(--line);border-radius:8px}.search input{width:min(34vw,330px);background:transparent;border:0;outline:0;color:white;padding:5px}.btn{background:#385536;color:#f2f6df;border:2px solid #91a96b;border-radius:5px;padding:8px 11px;font-weight:700;cursor:pointer}.btn:hover{filter:brightness(1.2)}.right{position:absolute;z-index:2;right:16px;top:16px;display:grid;gap:8px}.panel{padding:12px;max-width:220px}.panel h3{margin:0 0 7px;color:var(--lime);font-size:12px;letter-spacing:1.4px}.panel p{margin:4px 0;color:var(--muted);font-size:12px}.controls{position:absolute;z-index:2;right:16px;bottom:22px;display:grid;gap:5px;padding:7px}.controls .btn{font-size:18px;min-width:40px}.bottom{position:absolute;z-index:2;left:16px;bottom:18px;background:var(--panel);border:1px solid var(--line);padding:7px 10px;border-radius:5px;color:var(--muted);font-size:11px}.switches{display:flex;gap:6px;flex-wrap:wrap}.active{background:#789548;color:#101a13}.maplibregl-ctrl-attrib{background:rgba(20,35,24,.8)!important;color:#dce8c5!important}.maplibregl-ctrl-attrib a{color:#c6e28a!important}@media(max-width:650px){.top{right:10px;left:10px;top:10px;flex-wrap:wrap}.search{flex:1}.search input{width:100%;min-width:90px}.right{top:auto;bottom:80px;right:10px}.panel{max-width:170px}.bottom{left:10px;bottom:10px}.brand{font-size:15px}}
-</style></head>
-<body><div id="map"></div>
-<div class="top"><div class="brand">⛏ CRAFT<span>MAP</span></div><div class="search"><input id="q" placeholder="Search any place on Earth…"><button class="btn" id="search">FIND</button></div></div>
-<div class="right"><div class="panel"><h3>WORLD EXPLORER</h3><p>Real places. Block-world atmosphere.</p><div class="switches"><button class="btn active" id="block">BLOCK MODE</button><button class="btn" id="classic">CLASSIC</button></div></div><div class="panel"><h3>CAMERA</h3><div class="switches"><button class="btn active" id="globe">GLOBE</button><button class="btn" id="flat">FLAT</button><button class="btn" id="locate">⌖ MY LOCATION</button></div></div></div>
-<div class="controls"><button class="btn" id="plus">＋</button><button class="btn" id="minus">−</button><button class="btn" id="north">N</button><button class="btn" id="tilt">3D</button></div>
-<div class="bottom">CRAFTMAP • Map data © OpenStreetMap contributors • Tiles by OpenFreeMap</div>
+:root{--paper:#d8c49a;--ink:#26351e;--panel:#263820;--line:#9b8155;--green:#739a3d;--muted:#d6d0b6}
+*{box-sizing:border-box}html,body,#map{width:100%;height:100%;margin:0}body{overflow:hidden;background:#172516;color:#f5edcf;font:13px/1.35 system-ui,Segoe UI,sans-serif}
+#map{position:absolute;inset:0;background:#263d2b}
+.maplibregl-canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+.hud{position:absolute;z-index:5;pointer-events:none}.hud>*{pointer-events:auto}
+.top{top:14px;left:14px;right:14px;display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.brand{background:var(--paper);color:var(--ink);border:4px solid #9d8055;box-shadow:4px 4px 0 #111b10;padding:8px 13px;font-weight:1000;letter-spacing:2px;font-size:17px;text-shadow:1px 1px #f5e5bd}
+.brand span{color:#3c7028}
+.search{display:flex;gap:5px;background:#263820;border:3px solid #8d754f;box-shadow:4px 4px 0 #111b10;padding:5px;min-width:min(390px,calc(100vw - 30px))}
+input{min-width:0;flex:1;background:#e3d2a9;border:2px solid #9b8155;color:#26351e;padding:8px 10px;font:700 13px system-ui;outline:none}
+button{font:800 11px system-ui;letter-spacing:.6px;color:#f6edce;background:#42652d;border:3px solid #a4a36a;padding:8px 10px;cursor:pointer;box-shadow:2px 2px 0 #14200f}
+button:hover{filter:brightness(1.18)}button:active{transform:translate(1px,1px);box-shadow:none}.active{background:#d7c18e;color:#27361e;border-color:#f1dfb4}
+.side{right:14px;top:14px;display:grid;gap:8px;width:190px}
+.panel{background:#263820ed;border:3px solid #9b8155;box-shadow:4px 4px 0 #111b10;padding:10px}
+.panel h3{margin:0 0 8px;color:#e3c98f;font-size:10px;letter-spacing:1.5px}.panel p{margin:0 0 8px;color:#d2d4b4;font-size:11px}
+.actions{display:flex;flex-wrap:wrap;gap:6px}.actions button{flex:1}
+.zoom{right:14px;bottom:22px;display:grid;gap:6px}.zoom button{width:43px;height:43px;font-size:19px;padding:0}
+.status{left:14px;bottom:15px;background:#263820ed;border:2px solid #9b8155;box-shadow:3px 3px 0 #111b10;padding:7px 10px;color:#e8dfc0;font-size:10px;max-width:calc(100vw - 90px)}
+.coords{display:block;color:#d7c18e;margin-top:3px;font-variant-numeric:tabular-nums}
+.compass{position:absolute;right:14px;bottom:222px;z-index:5;background:#d8c49a;color:#27361e;border:3px solid #9b8155;padding:8px;font-weight:1000;box-shadow:3px 3px 0 #111b10}
+.maplibregl-ctrl-attrib{background:#263820dd!important;color:#e8dfc0!important;font-size:9px!important}.maplibregl-ctrl-attrib a{color:#e3c98f!important}.maplibregl-ctrl-logo{display:none!important}
+@media(max-width:650px){.top{top:8px;left:8px;right:8px;gap:6px}.brand{font-size:14px;padding:7px 9px}.search{min-width:100%;width:100%}.side{top:auto;bottom:78px;right:8px;width:158px}.panel{padding:8px}.side .panel:first-child p{display:none}.side button{font-size:9px;padding:6px}.zoom{right:8px;bottom:12px}.zoom button{width:38px;height:38px}.status{left:8px;bottom:8px;font-size:9px;max-width:calc(100vw - 65px)}.compass{right:8px;bottom:245px}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="hud top">
+ <div class="brand">🗺 CRAFT<span>MAP</span></div>
+ <div class="search"><input id="query" autocomplete="off" placeholder="Find a real place… e.g. Sinnar, Maharashtra"><button id="find">EXPLORE</button></div>
+</div>
+<div class="hud side">
+ <section class="panel"><h3>WORLD MODE</h3><p>Real Earth geography, rendered with chunky Minecraft-style pixels.</p><div class="actions"><button id="pixel" class="active">PIXEL MAP</button><button id="smooth">SMOOTH</button></div></section>
+ <section class="panel"><h3>MAP VIEW</h3><div class="actions"><button id="globe" class="active">GLOBE</button><button id="flat">FLAT</button></div><div class="actions" style="margin-top:7px"><button id="terrain" class="active">TERRAIN ON</button><button id="buildings">3D BUILDS</button></div></section>
+ <section class="panel"><h3>LOCATION</h3><button id="locate" style="width:100%">⌖ MY LOCATION</button></section>
+</div>
+<div class="hud zoom"><button id="plus">＋</button><button id="minus">−</button><button id="north">N</button><button id="tilt">3D</button></div>
+<div class="compass">N ↑</div>
+<div class="status">CRAFTMAP • EARTH, BLOCK BY BLOCK<span class="coords" id="coords">Move map to explore coordinates</span></div>
 <script>
-const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[10,25],zoom:1.7,pitch:28,bearing:-12,projection:'globe',antialias:true});
-map.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-left');
-let block=true,threeD=false;
-map.on('load',()=>{map.setFog({color:'#c6d5ad','high-color':'#eff5db','horizon-blend':0.08,'space-color':'#101b16','star-intensity':0.12});
-const layers=map.getStyle().layers;let labelLayer;
-for(const l of layers){if(l.type==='symbol'&&l.layout&&l.layout['text-field']){labelLayer=l.id;break}}
-map.addSource('craft-buildings',{type:'vector',url:'https://tiles.openfreemap.org/planet'});
-const b=map.getLayer('building-3d');if(!b){map.addLayer({id:'craft-voxel-buildings',source:'craft-buildings','source-layer':'building',type:'fill-extrusion',minzoom:14,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],['get','height'],5],0,'#71845a',20,'#a58b58',60,'#d1b66c'],'fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],5],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':0.92}})}
+const map = new maplibregl.Map({
+ container:'map',
+ style:'https://tiles.openfreemap.org/styles/liberty',
+ center:[73.99,19.85],zoom:5.2,pitch:35,bearing:-12,projection:'globe',
+ pixelRatio:0.48,antialias:false,fadeDuration:0,
+ attributionControl:{compact:true}
 });
-function setMode(v){block=v;document.getElementById('block').classList.toggle('active',v);document.getElementById('classic').classList.toggle('active',!v);map.setPaintProperty('water','fill-color',v?'#426d72':'#8bbbd0');map.setPaintProperty('landcover','fill-color',v?'#718b4e':'#c6d6b0');map.setPaintProperty('landuse','fill-color',v?'#8e9d58':'#d9dfc7');}
-document.getElementById('block').onclick=()=>setMode(true);document.getElementById('classic').onclick=()=>setMode(false);
-document.getElementById('globe').onclick=()=>{map.setProjection('globe');document.getElementById('globe').classList.add('active');document.getElementById('flat').classList.remove('active')};
-document.getElementById('flat').onclick=()=>{map.setProjection('mercator');document.getElementById('flat').classList.add('active');document.getElementById('globe').classList.remove('active')};
-document.getElementById('plus').onclick=()=>map.zoomIn();document.getElementById('minus').onclick=()=>map.zoomOut();document.getElementById('north').onclick=()=>map.easeTo({bearing:0});document.getElementById('tilt').onclick=()=>{threeD=!threeD;map.easeTo({pitch:threeD?65:0,duration:700})};
-document.getElementById('locate').onclick=()=>{if(!navigator.geolocation)return alert('Location is not available');navigator.geolocation.getCurrentPosition(p=>map.flyTo({center:[p.coords.longitude,p.coords.latitude],zoom:14,pitch:55,duration:1800}),()=>alert('Could not access your location'))};
-async function search(){const q=document.getElementById('q').value.trim();if(!q)return;const b=document.getElementById('search');b.textContent='...';try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));const a=await r.json();if(a[0])map.flyTo({center:[+a[0].lon,+a[0].lat],zoom:14,pitch:55,duration:2200});else alert('Place not found')}catch(e){alert('Search failed. Try again.')}finally{b.textContent='FIND'}}
-document.getElementById('search').onclick=search;document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
-</script></body></html>
+map.addControl(new maplibregl.NavigationControl({showCompass:false,showZoom:false}),'bottom-left');
+let pixelMode=true,terrainOn=true,buildingsOn=false,tilted=true;
+const $=id=>document.getElementById(id);
+function paintIf(id,prop,value){try{if(map.getLayer(id))map.setPaintProperty(id,prop,value)}catch(e){}}
+function setPixel(on){
+ pixelMode=on;
+ $('pixel').classList.toggle('active',on);$('smooth').classList.toggle('active',!on);
+ map.setPixelRatio(on?0.48:Math.min(window.devicePixelRatio||1,1.5));
+ map.getCanvas().style.imageRendering=on?'pixelated':'auto';
+}
+function recolor(){
+ const layers=map.getStyle().layers||[];
+ for(const l of layers){
+  const id=l.id.toLowerCase(),type=l.type;
+  try{
+   if(type==='background')map.setPaintProperty(l.id,'background-color','#668b3d');
+   if(type==='fill'){
+    if(/water/.test(id))map.setPaintProperty(l.id,'fill-color','#234fe2');
+    else if(/park|grass|wood|forest|landcover|landuse|pitch|cemetery|grassland/.test(id))map.setPaintProperty(l.id,'fill-color',/wood|forest/.test(id)?'#176b20':'#78a83f');
+    else if(/building/.test(id))map.setPaintProperty(l.id,'fill-color','#b7a17a');
+    else if(/sand|beach|desert/.test(id))map.setPaintProperty(l.id,'fill-color','#d5bd83');
+    else if(/land|earth|background/.test(id))map.setPaintProperty(l.id,'fill-color','#78a83f');
+   }
+   if(type==='line'&&/water/.test(id))map.setPaintProperty(l.id,'line-color','#234fe2');
+   if(type==='line'&&/road|street|transportation/.test(id)){map.setPaintProperty(l.id,'line-color','#9b965b');map.setPaintProperty(l.id,'line-width',['interpolate',['linear'],['zoom'],5,0.3,13,1.2,17,2.5])}
+   if(type==='symbol'&&/label|place|poi/.test(id)){map.setPaintProperty(l.id,'text-color','#26351e');map.setPaintProperty(l.id,'text-halo-color','#d9d0a5');map.setPaintProperty(l.id,'text-halo-width',1)}
+  }catch(e){}
+ }
+}
+map.on('load',()=>{
+ recolor();
+ // Real global elevation data: shaded relief gives mountain ranges and valleys.
+ map.addSource('earth-dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15});
+ try{map.setTerrain({source:'earth-dem',exaggeration:1.12})}catch(e){console.warn('Terrain unavailable',e)}
+ try{map.addLayer({id:'earth-hillshade',type:'hillshade',source:'earth-dem',paint:{'hillshade-exaggeration':0.38,'hillshade-shadow-color':'#34422b','hillshade-highlight-color':'#d5d2a1','hillshade-accent-color':'#687747'}},findFirstLabel())}catch(e){}
+ // Extruded real building footprints at city zoom levels.
+ try{
+  map.addSource('craft-buildings',{type:'vector',url:'https://tiles.openfreemap.org/planet'});
+  map.addLayer({id:'craft-voxel-buildings',source:'craft-buildings','source-layer':'building',type:'fill-extrusion',minzoom:14,layout:{visibility:'none'},paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],['get','height'],5],0,'#b5a079',18,'#cbb27c',55,'#e1d19c'],'fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],5],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':1}});
+ }catch(e){console.warn('Building layer unavailable',e)}
+ $('coords').textContent='19.8500° N, 73.9900° E • Sinnar region';
+});
+function findFirstLabel(){const ls=map.getStyle().layers||[];const l=ls.find(x=>x.type==='symbol');return l?l.id:undefined}
+$('pixel').onclick=()=>setPixel(true);$('smooth').onclick=()=>setPixel(false);
+$('globe').onclick=()=>{map.setProjection('globe');$('globe').classList.add('active');$('flat').classList.remove('active')};
+$('flat').onclick=()=>{map.setProjection('mercator');$('flat').classList.add('active');$('globe').classList.remove('active')};
+$('terrain').onclick=()=>{terrainOn=!terrainOn;try{map.setTerrain(terrainOn?{source:'earth-dem',exaggeration:1.12}:null)}catch(e){}$('terrain').textContent=terrainOn?'TERRAIN ON':'TERRAIN OFF';$('terrain').classList.toggle('active',terrainOn)};
+$('buildings').onclick=()=>{buildingsOn=!buildingsOn;if(map.getLayer('craft-voxel-buildings'))map.setLayoutProperty('craft-voxel-buildings','visibility',buildingsOn?'visible':'none');$('buildings').classList.toggle('active',buildingsOn)};
+$('plus').onclick=()=>map.zoomIn();$('minus').onclick=()=>map.zoomOut();$('north').onclick=()=>map.easeTo({bearing:0,duration:500});
+$('tilt').onclick=()=>{tilted=!tilted;map.easeTo({pitch:tilted?58:0,duration:650})};
+$('locate').onclick=()=>{if(!navigator.geolocation){alert('Location is not available in this browser.');return}navigator.geolocation.getCurrentPosition(p=>map.flyTo({center:[p.coords.longitude,p.coords.latitude],zoom:14,pitch:55,duration:1800}),()=>alert('Location permission denied or unavailable.'))};
+async function searchPlace(){const q=$('query').value.trim();if(!q)return;const b=$('find');b.textContent='…';b.disabled=true;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q),{headers:{'Accept-Language':'en'}});if(!r.ok)throw Error('Search service unavailable');const a=await r.json();if(a[0]){map.flyTo({center:[Number(a[0].lon),Number(a[0].lat)],zoom:Math.max(13,Math.min(16,Number(a[0].importance||0.5)*20)),pitch:55,duration:1900});$('coords').textContent=Number(a[0].lat).toFixed(4)+'° , '+Number(a[0].lon).toFixed(4)+'° • '+a[0].display_name.split(',').slice(0,3).join(', ')}else alert('Place not found. Try another spelling.')}catch(e){alert('Search failed. Please try again.')}finally{b.textContent='EXPLORE';b.disabled=false}}
+$('find').onclick=searchPlace;$('query').addEventListener('keydown',e=>{if(e.key==='Enter')searchPlace()});
+map.on('mousemove',e=>{$('coords').textContent=e.lngLat.lat.toFixed(4)+'° , '+e.lngLat.lng.toFixed(4)+'° • REAL WORLD COORDINATES'});
+map.on('error',e=>console.warn('Map resource:',e.error||e));
+window.addEventListener('resize',()=>map.resize());
+</script>
+</body></html>

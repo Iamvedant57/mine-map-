@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRAFTMAP — Explore the real world</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{--ink:#e9f2d0;--muted:#a6b58c;--panel:rgba(20,35,24,.92);--line:#71845a;--lime:#b6d66b;--wood:#805b37}
+*{box-sizing:border-box}body{margin:0;background:#17251b;color:var(--ink);font:14px/1.4 system-ui,Segoe UI,sans-serif;overflow:hidden}#map{position:absolute;inset:0}.top{position:absolute;z-index:2;top:16px;left:16px;display:flex;gap:10px;align-items:center}.brand,.panel,.controls{background:var(--panel);border:2px solid var(--line);box-shadow:5px 5px 0 #101a13;border-radius:8px}.brand{padding:10px 14px;font-weight:900;letter-spacing:2px;font-size:18px}.brand span{color:var(--lime)}.search{display:flex;gap:6px;padding:7px;background:var(--panel);border:2px solid var(--line);border-radius:8px}.search input{width:min(34vw,330px);background:transparent;border:0;outline:0;color:white;padding:5px}.btn{background:#385536;color:#f2f6df;border:2px solid #91a96b;border-radius:5px;padding:8px 11px;font-weight:700;cursor:pointer}.btn:hover{filter:brightness(1.2)}.right{position:absolute;z-index:2;right:16px;top:16px;display:grid;gap:8px}.panel{padding:12px;max-width:220px}.panel h3{margin:0 0 7px;color:var(--lime);font-size:12px;letter-spacing:1.4px}.panel p{margin:4px 0;color:var(--muted);font-size:12px}.controls{position:absolute;z-index:2;right:16px;bottom:22px;display:grid;gap:5px;padding:7px}.controls .btn{font-size:18px;min-width:40px}.bottom{position:absolute;z-index:2;left:16px;bottom:18px;background:var(--panel);border:1px solid var(--line);padding:7px 10px;border-radius:5px;color:var(--muted);font-size:11px}.switches{display:flex;gap:6px;flex-wrap:wrap}.active{background:#789548;color:#101a13}.maplibregl-ctrl-attrib{background:rgba(20,35,24,.8)!important;color:#dce8c5!important}.maplibregl-ctrl-attrib a{color:#c6e28a!important}@media(max-width:650px){.top{right:10px;left:10px;top:10px;flex-wrap:wrap}.search{flex:1}.search input{width:100%;min-width:90px}.right{top:auto;bottom:80px;right:10px}.panel{max-width:170px}.bottom{left:10px;bottom:10px}.brand{font-size:15px}}
+</style></head>
+<body><div id="map"></div>
+<div class="top"><div class="brand">⛏ CRAFT<span>MAP</span></div><div class="search"><input id="q" placeholder="Search any place on Earth…"><button class="btn" id="search">FIND</button></div></div>
+<div class="right"><div class="panel"><h3>WORLD EXPLORER</h3><p>Real places. Block-world atmosphere.</p><div class="switches"><button class="btn active" id="block">BLOCK MODE</button><button class="btn" id="classic">CLASSIC</button></div></div><div class="panel"><h3>CAMERA</h3><div class="switches"><button class="btn active" id="globe">GLOBE</button><button class="btn" id="flat">FLAT</button><button class="btn" id="locate">⌖ MY LOCATION</button></div></div></div>
+<div class="controls"><button class="btn" id="plus">＋</button><button class="btn" id="minus">−</button><button class="btn" id="north">N</button><button class="btn" id="tilt">3D</button></div>
+<div class="bottom">CRAFTMAP • Map data © OpenStreetMap contributors • Tiles by OpenFreeMap</div>
+<script>
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[10,25],zoom:1.7,pitch:28,bearing:-12,projection:'globe',antialias:true});
+map.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-left');
+let block=true,threeD=false;
+map.on('load',()=>{map.setFog({color:'#c6d5ad','high-color':'#eff5db','horizon-blend':0.08,'space-color':'#101b16','star-intensity':0.12});
+const layers=map.getStyle().layers;let labelLayer;
+for(const l of layers){if(l.type==='symbol'&&l.layout&&l.layout['text-field']){labelLayer=l.id;break}}
+map.addSource('craft-buildings',{type:'vector',url:'https://tiles.openfreemap.org/planet'});
+const b=map.getLayer('building-3d');if(!b){map.addLayer({id:'craft-voxel-buildings',source:'craft-buildings','source-layer':'building',type:'fill-extrusion',minzoom:14,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],['get','height'],5],0,'#71845a',20,'#a58b58',60,'#d1b66c'],'fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],5],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':0.92}})}
+});
+function setMode(v){block=v;document.getElementById('block').classList.toggle('active',v);document.getElementById('classic').classList.toggle('active',!v);map.setPaintProperty('water','fill-color',v?'#426d72':'#8bbbd0');map.setPaintProperty('landcover','fill-color',v?'#718b4e':'#c6d6b0');map.setPaintProperty('landuse','fill-color',v?'#8e9d58':'#d9dfc7');}
+document.getElementById('block').onclick=()=>setMode(true);document.getElementById('classic').onclick=()=>setMode(false);
+document.getElementById('globe').onclick=()=>{map.setProjection('globe');document.getElementById('globe').classList.add('active');document.getElementById('flat').classList.remove('active')};
+document.getElementById('flat').onclick=()=>{map.setProjection('mercator');document.getElementById('flat').classList.add('active');document.getElementById('globe').classList.remove('active')};
+document.getElementById('plus').onclick=()=>map.zoomIn();document.getElementById('minus').onclick=()=>map.zoomOut();document.getElementById('north').onclick=()=>map.easeTo({bearing:0});document.getElementById('tilt').onclick=()=>{threeD=!threeD;map.easeTo({pitch:threeD?65:0,duration:700})};
+document.getElementById('locate').onclick=()=>{if(!navigator.geolocation)return alert('Location is not available');navigator.geolocation.getCurrentPosition(p=>map.flyTo({center:[p.coords.longitude,p.coords.latitude],zoom:14,pitch:55,duration:1800}),()=>alert('Could not access your location'))};
+async function search(){const q=document.getElementById('q').value.trim();if(!q)return;const b=document.getElementById('search');b.textContent='...';try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));const a=await r.json();if(a[0])map.flyTo({center:[+a[0].lon,+a[0].lat],zoom:14,pitch:55,duration:2200});else alert('Place not found')}catch(e){alert('Search failed. Try again.')}finally{b.textContent='FIND'}}
+document.getElementById('search').onclick=search;document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+</script></body></html>

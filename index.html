@@ -1,89 +1,152 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#182516">
-<title>CRAFTMAP — Earth, Block by Block</title>
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<style>
-:root{--paper:#d8c49a;--ink:#26351e;--panel:#263820;--line:#9b8155}
-*{box-sizing:border-box}html,body,#map{width:100%;height:100%;margin:0}body{overflow:hidden;background:#172516;color:#f5edcf;font:13px/1.35 system-ui,Segoe UI,sans-serif}
-#map{position:absolute;inset:0;background:#263d2b}.maplibregl-canvas{image-rendering:pixelated;image-rendering:crisp-edges}
-.hud{position:absolute;z-index:5;pointer-events:none}.hud>*{pointer-events:auto}.top{top:14px;left:14px;right:14px;display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
-.brand{background:var(--paper);color:var(--ink);border:4px solid #9d8055;box-shadow:4px 4px 0 #111b10;padding:8px 13px;font-weight:1000;letter-spacing:2px;font-size:17px}.brand span{color:#3c7028}
-.search{display:flex;gap:5px;background:#263820;border:3px solid #8d754f;box-shadow:4px 4px 0 #111b10;padding:5px;min-width:min(390px,calc(100vw - 30px))}
-input{min-width:0;flex:1;background:#e3d2a9;border:2px solid #9b8155;color:#26351e;padding:8px 10px;font:700 13px system-ui;outline:none}
-button{font:800 11px system-ui;letter-spacing:.6px;color:#f6edce;background:#42652d;border:3px solid #a4a36a;padding:8px 10px;cursor:pointer;box-shadow:2px 2px 0 #14200f}button:hover{filter:brightness(1.18)}button:active{transform:translate(1px,1px);box-shadow:none}.active{background:#d7c18e;color:#27361e;border-color:#f1dfb4}
-.side{right:14px;top:14px;display:grid;gap:8px;width:190px}.panel{background:#263820ed;border:3px solid #9b8155;box-shadow:4px 4px 0 #111b10;padding:10px}.panel h3{margin:0 0 8px;color:#e3c98f;font-size:10px;letter-spacing:1.5px}.panel p{margin:0 0 8px;color:#d2d4b4;font-size:11px}.actions{display:flex;flex-wrap:wrap;gap:6px}.actions button{flex:1}
-.zoom{right:14px;bottom:22px;display:grid;gap:6px}.zoom button{width:43px;height:43px;font-size:19px;padding:0}.status{left:14px;bottom:15px;background:#263820ed;border:2px solid #9b8155;box-shadow:3px 3px 0 #111b10;padding:7px 10px;color:#e8dfc0;font-size:10px;max-width:calc(100vw - 90px)}.coords{display:block;color:#d7c18e;margin-top:3px;font-variant-numeric:tabular-nums}
-.compass{position:absolute;right:14px;bottom:222px;z-index:5;background:#d8c49a;color:#27361e;border:3px solid #9b8155;padding:8px;font-weight:1000;box-shadow:3px 3px 0 #111b10}
-.maplibregl-ctrl-attrib{background:#263820dd!important;color:#e8dfc0!important;font-size:9px!important}.maplibregl-ctrl-attrib a{color:#e3c98f!important}.maplibregl-ctrl-logo{display:none!important}
-@media(max-width:650px){.top{top:8px;left:8px;right:8px;gap:6px}.brand{font-size:14px;padding:7px 9px}.search{min-width:100%;width:100%}.side{top:auto;bottom:78px;right:8px;width:158px}.panel{padding:8px}.side .panel:first-child p{display:none}.side button{font-size:9px;padding:6px}.zoom{right:8px;bottom:12px}.zoom button{width:38px;height:38px}.status{left:8px;bottom:8px;font-size:9px;max-width:calc(100vw - 65px)}.compass{right:8px;bottom:245px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#1a2618">
+  <title>CRAFTMAP — Real Earth as a 3D Minecraft World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
-<div id="map"></div>
-<div class="hud top"><div class="brand">🗺 CRAFT<span>MAP</span></div><div class="search"><input id="query" autocomplete="off" placeholder="Find a real place… e.g. Sinnar, Maharashtra"><button id="find">EXPLORE</button></div></div>
-<div class="hud side">
- <section class="panel"><h3>WORLD MODE</h3><p>Real Earth geography with chunky pixel-art biome textures.</p><div class="actions"><button id="pixel" class="active">PIXEL MAP</button><button id="smooth">SMOOTH</button></div></section>
- <section class="panel"><h3>MAP VIEW</h3><div class="actions"><button id="globe" class="active">GLOBE</button><button id="flat">FLAT</button></div><div class="actions" style="margin-top:7px"><button id="terrain" class="active">TERRAIN ON</button><button id="buildings">3D BUILDS</button></div></section>
- <section class="panel"><h3>LOCATION</h3><button id="locate" style="width:100%">⌖ MY LOCATION</button></section>
-</div>
-<div class="hud zoom"><button id="plus">＋</button><button id="minus">−</button><button id="north">N</button><button id="tilt">3D</button></div>
-<div class="compass">N ↑</div>
-<div class="status">CRAFTMAP • EARTH, BLOCK BY BLOCK<span class="coords" id="coords">Move map to explore coordinates</span></div>
-<script>
-const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[73.99,19.85],zoom:5.2,pitch:35,bearing:-12,projection:'globe',pixelRatio:0.48,antialias:false,fadeDuration:0,attributionControl:{compact:true}});
-map.addControl(new maplibregl.NavigationControl({showCompass:false,showZoom:false}),'bottom-left');
-let terrainOn=true,buildingsOn=false,tilted=true,pixelMode=true;const $=id=>document.getElementById(id);
-function pixelPattern(name,rows,palette){const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const x=c.getContext('2d');rows.forEach((row,y)=>[...row].forEach((ch,i)=>{x.fillStyle=palette[ch]||'rgba(0,0,0,0)';x.fillRect(i,y,1,1)}));return {width:c.width,height:c.height,data:x.getImageData(0,0,c.width,c.height).data}}
-function installPatterns(){
- const patterns=[
-  ['craft-forest-pattern',['gggggggggggggggg','ggggDggggggggggg','ggDDDDgggggggggg','gDDDDDDggggDgggg','ggDDDDggggDDDggg','gggDDggggDDDDDgg','ggggggggggDDDggg','gggggggggggDgggg','ggggDggggggggggg','gggDDDgggggggggg','ggDDDDDggggDgggg','gggDDDggggDDDggg','ggggDggggDDDDDgg','ggggggggggDDDggg','gggggggggggDgggg','gggggggggggggggg'],{g:'#397b2d',D:'#14551e'}],
-  ['craft-grass-pattern',['gggggggggggggggg','ggggggGggggggggg','gggggggggggggggg','ggGggggggggggggg','gggggggggggggggg','ggggggggggGggggg','gggggggggggggggg','ggggGggggggggggg','gggggggggggggggg','ggggggggggggggGg','gggggggggggggggg','gGgggggggggggggg','gggggggggggggggg','ggggggGggggggggg','gggggggggggggggg','gggggggggggggggg'],{g:'#7cae43',G:'#91bd50'}],
-  ['craft-sand-pattern',['ssssssssssssssss','ssssSsssssssssss','ssssssssssssssss','ssSsssssssssssss','ssssssssssssssss','ssssssssssssSsss','ssssssssssssssss','ssssssssssssssss','ssssSsssssssssss','ssssssssssssssss','ssssssssSsssssss','ssssssssssssssss','ssssssssssssssss','ssSsssssssssssss','ssssssssssssssss','ssssssssssssssss'],{s:'#d5bd83',S:'#c4a66a'}],
-  ['craft-snow-pattern',['wwwwwwwwwwwwwwww','wwwwWwwwwwwwwwww','wwwwwwwwwwwwwwww','wwWwwwwwwwwwwwww','wwwwwwwwwwwwwwww','wwwwwwwwwwWwwwww','wwwwwwwwwwwwwwww','wwwwWwwwwwwwwwww','wwwwwwwwwwwwwwww','wwwwwwwwwwwwwwWw','wwwwwwwwwwwwwwww','wWwwwwwwwwwwwwww','wwwwwwwwwwwwwwww','wwwwwwWwwwwwwwww','wwwwwwwwwwwwwwww','wwwwwwwwwwwwwwww'],{w:'#e9e8d9',W:'#c9d0c8'}]
- ];
- for(const [id,rows,palette] of patterns){if(!map.hasImage(id))map.addImage(id,pixelPattern(id,rows,palette),{pixelRatio:1})}
-}
-function recolor(){
- for(const l of map.getStyle().layers||[]){const id=l.id.toLowerCase();try{
-  if(l.type==='background')map.setPaintProperty(l.id,'background-color','#668b3d');
-  if(l.type==='fill'){
-   if(/water/.test(id))map.setPaintProperty(l.id,'fill-color','#234fe2');
-   else if(/forest|wood/.test(id))map.setPaintProperty(l.id,'fill-pattern','craft-forest-pattern');
-   else if(/grass|park|landcover|landuse|pitch|cemetery|grassland/.test(id))map.setPaintProperty(l.id,'fill-pattern','craft-grass-pattern');
-   else if(/sand|beach|desert/.test(id))map.setPaintProperty(l.id,'fill-pattern','craft-sand-pattern');
-   else if(/snow|glacier|ice/.test(id))map.setPaintProperty(l.id,'fill-pattern','craft-snow-pattern');
-   else if(/building/.test(id))map.setPaintProperty(l.id,'fill-color','#b7a17a');
-   else if(/land|earth/.test(id))map.setPaintProperty(l.id,'fill-color','#78a83f');
-  }
-  if(l.type==='line'&&/water/.test(id))map.setPaintProperty(l.id,'line-color','#234fe2');
-  if(l.type==='line'&&/road|street|transportation/.test(id))map.setPaintProperty(l.id,'line-color','#9b965b');
-  if(l.type==='symbol'&&/label|place|poi/.test(id)){map.setPaintProperty(l.id,'text-color','#26351e');map.setPaintProperty(l.id,'text-halo-color','#d9d0a5');map.setPaintProperty(l.id,'text-halo-width',1)}
- }catch(e){console.debug('Skipped style layer',l.id,e.message)}}
-}
-function firstLabel(){const l=(map.getStyle().layers||[]).find(x=>x.type==='symbol');return l?.id}
-map.on('load',()=>{
- installPatterns();recolor();
- map.addSource('earth-dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15});
- try{map.setTerrain({source:'earth-dem',exaggeration:1.18});map.addLayer({id:'earth-hillshade',type:'hillshade',source:'earth-dem',paint:{'hillshade-exaggeration':0.42,'hillshade-shadow-color':'#34422b','hillshade-highlight-color':'#e1ddbd','hillshade-accent-color':'#687747'}},firstLabel())}catch(e){console.warn('Terrain layer unavailable',e)}
- try{map.addSource('craft-buildings',{type:'vector',url:'https://tiles.openfreemap.org/planet'});map.addLayer({id:'craft-voxel-buildings',source:'craft-buildings','source-layer':'building',type:'fill-extrusion',minzoom:14,layout:{visibility:'none'},paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],['get','height'],5],0,'#b5a079',18,'#cbb27c',55,'#e1d19c'],'fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],5],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':1}})}catch(e){console.warn('3D buildings unavailable',e)}
- $('coords').textContent='19.8500° N, 73.9900° E • Sinnar region';
-});
-$('pixel').onclick=()=>{pixelMode=true;$('pixel').classList.add('active');$('smooth').classList.remove('active');map.getCanvas().style.imageRendering='pixelated'};
-$('smooth').onclick=()=>{pixelMode=false;$('smooth').classList.add('active');$('pixel').classList.remove('active');map.getCanvas().style.imageRendering='auto'};
-$('globe').onclick=()=>{map.setProjection('globe');$('globe').classList.add('active');$('flat').classList.remove('active')};
-$('flat').onclick=()=>{map.setProjection('mercator');$('flat').classList.add('active');$('globe').classList.remove('active')};
-$('terrain').onclick=()=>{terrainOn=!terrainOn;try{map.setTerrain(terrainOn?{source:'earth-dem',exaggeration:1.18}:null)}catch(e){}$('terrain').textContent=terrainOn?'TERRAIN ON':'TERRAIN OFF';$('terrain').classList.toggle('active',terrainOn)};
-$('buildings').onclick=()=>{buildingsOn=!buildingsOn;if(map.getLayer('craft-voxel-buildings'))map.setLayoutProperty('craft-voxel-buildings','visibility',buildingsOn?'visible':'none');$('buildings').classList.toggle('active',buildingsOn)};
-$('plus').onclick=()=>map.zoomIn();$('minus').onclick=()=>map.zoomOut();$('north').onclick=()=>map.easeTo({bearing:0,duration:500});$('tilt').onclick=()=>{tilted=!tilted;map.easeTo({pitch:tilted?58:0,duration:650})};
-$('locate').onclick=()=>{if(!navigator.geolocation)return alert('Location is not available');navigator.geolocation.getCurrentPosition(p=>map.flyTo({center:[p.coords.longitude,p.coords.latitude],zoom:14,pitch:55,duration:1800}),()=>alert('Location permission denied or unavailable'))};
-async function searchPlace(){const q=$('query').value.trim();if(!q)return;const b=$('find');b.textContent='…';b.disabled=true;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q),{headers:{'Accept-Language':'en'}});if(!r.ok)throw Error('Search service unavailable');const a=await r.json();if(a[0]){map.flyTo({center:[+a[0].lon,+a[0].lat],zoom:14,pitch:55,duration:1900});$('coords').textContent=Number(a[0].lat).toFixed(4)+'° , '+Number(a[0].lon).toFixed(4)+'° • '+a[0].display_name.split(',').slice(0,3).join(', ')}else alert('Place not found')}catch(e){alert('Search failed. Please try again')}finally{b.textContent='EXPLORE';b.disabled=false}}
-$('find').onclick=searchPlace;$('query').addEventListener('keydown',e=>{if(e.key==='Enter')searchPlace()});
-map.on('mousemove',e=>{$('coords').textContent=e.lngLat.lat.toFixed(4)+'° , '+e.lngLat.lng.toFixed(4)+'° • REAL WORLD COORDINATES'});
-map.on('error',e=>console.warn('Map resource:',e.error||e));window.addEventListener('resize',()=>map.resize());
-</script>
-</body></html>
+  <!-- Viewports -->
+  <div id="stage">
+    <canvas id="world3d-canvas" aria-label="3D Minecraft Voxel World"></canvas>
+    <div id="labels-3d" aria-hidden="true"></div>
+    <canvas id="map2d-canvas" aria-label="2D Pixelated Minecraft Map" hidden></canvas>
+  </div>
+
+  <!-- Loading toast -->
+  <div id="loader" class="loader" hidden>
+    <div class="loader-block"></div>
+    <span id="loader-text">Loading Earth terrain…</span>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="hud top">
+    <div class="brand" title="CRAFTMAP — Real Earth, Block by Block">
+      <div class="brand-icon" aria-hidden="true"></div>
+      <div class="brand-text">
+        <span class="brand-title">CRAFT<span>MAP</span></span>
+        <span class="brand-sub">EARTH • BLOCK BY BLOCK</span>
+      </div>
+    </div>
+
+    <form id="search-form" class="search" autocomplete="off">
+      <input id="query" type="text" placeholder="Search real place… Sinnar, Mumbai, Alps" aria-label="Search place">
+      <button id="find-btn" type="submit" class="mc-btn mc-green">EXPLORE</button>
+    </form>
+
+    <div class="mode-switch" role="tablist" aria-label="View Mode">
+      <button id="mode-3d" type="button" class="mc-btn active" role="tab" aria-selected="true">3D WORLD</button>
+      <button id="mode-2d" type="button" class="mc-btn" role="tab" aria-selected="false">2D PIXEL MAP</button>
+    </div>
+
+    <button id="toggle-panel" type="button" class="mc-btn panel-toggle" title="Toggle Controls">⚙</button>
+  </header>
+
+  <!-- Right Control Panel -->
+  <aside id="side-panel" class="hud side">
+    <!-- 3D Controls -->
+    <div id="controls-3d" class="panel-group">
+      <section class="panel">
+        <h3>WORLD SCALE</h3>
+        <div class="btn-grid cols-2">
+          <button data-scale="world" class="mc-btn scale-btn">WORLD</button>
+          <button data-scale="region" class="mc-btn scale-btn active">REGION</button>
+          <button data-scale="district" class="mc-btn scale-btn">DISTRICT</button>
+          <button data-scale="city" class="mc-btn scale-btn">CITY</button>
+          <button data-scale="close" class="mc-btn scale-btn span-2">CLOSE (STREETS)</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>SHADER / TIME</h3>
+        <div class="btn-grid cols-2">
+          <button data-light="vibrant" class="mc-btn light-btn active">☀ DAY</button>
+          <button data-light="sunset" class="mc-btn light-btn">🌇 SUNSET</button>
+          <button data-light="night" class="mc-btn light-btn">🌙 NIGHT</button>
+          <button data-light="classic" class="mc-btn light-btn">▓ CLASSIC</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>RELIEF HEIGHT <span id="exag-val">1.25×</span></h3>
+        <input id="exag-slider" type="range" min="0.7" max="2.4" step="0.05" value="1.25" class="mc-slider">
+        <div class="btn-grid cols-2" style="margin-top:8px">
+          <button id="opt-trees" class="mc-btn active">TREES</button>
+          <button id="opt-builds" class="mc-btn active">BUILDS</button>
+          <button id="opt-clouds" class="mc-btn active">CLOUDS</button>
+          <button id="opt-labels-3d" class="mc-btn active">LABELS</button>
+        </div>
+        <button id="opt-fly" class="mc-btn span-full" style="margin-top:6px">✈ FLY MODE (WASD)</button>
+      </section>
+    </div>
+
+    <!-- 2D Controls -->
+    <div id="controls-2d" class="panel-group" hidden>
+      <section class="panel">
+        <h3>MAP STYLE</h3>
+        <div class="btn-grid cols-1">
+          <button data-style2d="biome" class="mc-btn style2d-btn active">🌲 BIOME WORLD</button>
+          <button data-style2d="paper" class="mc-btn style2d-btn">📜 MINECRAFT MAP</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>BLOCK DETAIL</h3>
+        <div class="btn-grid cols-2">
+          <button data-res="64" class="mc-btn res-btn active">CHUNKY</button>
+          <button data-res="128" class="mc-btn res-btn">FINE</button>
+        </div>
+        <button id="opt-labels-2d" class="mc-btn span-full active" style="margin-top:6px">LABELS ON</button>
+      </section>
+
+      <section class="panel">
+        <h3>3D TELEPORT</h3>
+        <p class="panel-hint">Click any spot on the map, then jump straight into high-graphics 3D!</p>
+        <button id="open-3d-btn" class="mc-btn mc-green span-full">⬡ OPEN SPOT IN 3D</button>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Right Floating Zoom / Utility Buttons -->
+  <div class="hud tools-right">
+    <button id="btn-plus" class="mc-btn tool-btn" title="Zoom In">＋</button>
+    <button id="btn-minus" class="mc-btn tool-btn" title="Zoom Out">−</button>
+    <button id="btn-locate" class="mc-btn tool-btn" title="My Location">⌖</button>
+    <button id="btn-reset" class="mc-btn tool-btn" title="Reset Camera">⟳</button>
+    <button id="btn-snap" class="mc-btn tool-btn" title="Save Screenshot PNG">📷</button>
+  </div>
+
+  <!-- Bottom-Left Block & Coordinate Inspector -->
+  <div class="hud inspector">
+    <div class="inspector-head">
+      <span id="place-title">MAHARASHTRA</span>
+      <span id="zoom-badge" class="badge">REGION</span>
+    </div>
+    <div id="coords-line" class="coords">19.3800° N, 73.5500° E</div>
+    <div id="meta-line" class="meta">Hover map or click any 3D block to inspect</div>
+    <div id="stats-line" class="stats"></div>
+  </div>
+
+  <!-- Bottom Minecraft Hotbar (Real-World Presets) -->
+  <nav id="hotbar" class="hud hotbar" aria-label="Quick Locations"></nav>
+
+  <div class="attrib">
+    Data: © OpenStreetMap / OpenFreeMap • AWS Terrain Tiles • Esri Imagery
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+// CRAFTMAP Core Configuration — Blocks, Biomes, Real-World Presets
+
+export const BLOCK = {
+  AIR: 0,
+  GRASS: 1,
+  GRASS_SAVANNA: 2,
+  GRASS_JUNGLE: 3,
+  GRASS_TAIGA: 4,
+  GRASS_SWAMP: 5,
+  DIRT: 6,
+  STONE: 7,
+  COBBLESTONE: 8,
+  ANDESITE: 9,
+  GRAVEL: 10,
+  SAND: 11,
+  SANDSTONE: 12,
+  RED_SAND: 13,
+  TERRACOTTA: 14,
+  SNOW: 15,
+  SNOW_GRASS: 16,
+  ICE: 17,
+  PACKED_ICE: 18,
+  WATER: 19,
+  DEEP_WATER: 20,
+  SWAMP_WATER: 21,
+  OAK_LOG: 22,
+  OAK_LEAVES: 23,
+  SPRUCE_LOG: 24,
+  SPRUCE_LEAVES: 25,
+  JUNGLE_LEAVES: 26,
+  ACACIA_LEAVES: 27,
+  CACTUS: 28,
+  FARMLAND: 29,
+  DIRT_PATH: 30,
+  ROAD_STONE: 31,
+  OAK_PLANKS: 32,
+  BRICK: 33,
+  TERRACOTTA_ROOF: 34,
+  STONE_BRICKS: 35,
+  QUARTZ: 36,
+  CONCRETE_LIGHT: 37,
+  CONCRETE_GRAY: 38,
+  GLASS_BUILDING: 39,
+  WINDOW_LIT: 40,
+  CLAY: 41,
+  PODZOL: 42,
+  COAL_ORE: 43,
+  BEDROCK: 44,
+};
+
+export const BLOCK_NAMES = {
+  [BLOCK.AIR]: 'Air',
+  [BLOCK.GRASS]: 'Grass Block',
+  [BLOCK.GRASS_SAVANNA]: 'Savanna Grass',
+  [BLOCK.GRASS_JUNGLE]: 'Jungle Grass',
+  [BLOCK.GRASS_TAIGA]: 'Taiga Grass',
+  [BLOCK.GRASS_SWAMP]: 'Swamp Grass',
+  [BLOCK.DIRT]: 'Dirt',
+  [BLOCK.STONE]: 'Stone',
+  [BLOCK.COBBLESTONE]: 'Cobblestone',
+  [BLOCK.ANDESITE]: 'Andesite',
+  [BLOCK.GRAVEL]: 'Gravel',
+  [BLOCK.SAND]: 'Sand',
+  [BLOCK.SANDSTONE]: 'Sandstone',
+  [BLOCK.RED_SAND]: 'Red Sand',
+  [BLOCK.TERRACOTTA]: 'Terracotta',
+  [BLOCK.SNOW]: 'Snow Block',
+  [BLOCK.SNOW_GRASS]: 'Snowy Grass',
+  [BLOCK.ICE]: 'Ice',
+  [BLOCK.PACKED_ICE]: 'Packed Ice',
+  [BLOCK.WATER]: 'Water',
+  [BLOCK.DEEP_WATER]: 'Deep Ocean Water',
+  [BLOCK.SWAMP_WATER]: 'Swamp Water',
+  [BLOCK.OAK_LOG]: 'Oak Log',
+  [BLOCK.OAK_LEAVES]: 'Oak Leaves',
+  [BLOCK.SPRUCE_LOG]: 'Spruce Log',
+  [BLOCK.SPRUCE_LEAVES]: 'Spruce Leaves',
+  [BLOCK.JUNGLE_LEAVES]: 'Jungle Leaves',
+  [BLOCK.ACACIA_LEAVES]: 'Acacia Leaves',
+  [BLOCK.CACTUS]: 'Cactus',
+  [BLOCK.FARMLAND]: 'Farmland',
+  [BLOCK.DIRT_PATH]: 'Dirt Path',
+  [BLOCK.ROAD_STONE]: 'Cobble Road',
+  [BLOCK.OAK_PLANKS]: 'Oak Planks',
+  [BLOCK.BRICK]: 'Bricks',
+  [BLOCK.TERRACOTTA_ROOF]: 'Terracotta Roof',
+  [BLOCK.STONE_BRICKS]: 'Stone Bricks',
+  [BLOCK.QUARTZ]: 'Block of Quartz',
+  [BLOCK.CONCRETE_LIGHT]: 'Light Concrete',
+  [BLOCK.CONCRETE_GRAY]: 'Gray Concrete',
+  [BLOCK.GLASS_BUILDING]: 'City Glass Block',
+  [BLOCK.WINDOW_LIT]: 'Lit Window',
+  [BLOCK.CLAY]: 'Clay',
+  [BLOCK.PODZOL]: 'Podzol',
+  [BLOCK.COAL_ORE]: 'Coal Ore',
+  [BLOCK.BEDROCK]: 'Bedrock',
+};
+
+export const BIOME = {
+  DEEP_OCEAN: 0,
+  OCEAN: 1,
+  RIVER: 2,
+  BEACH: 3,
+  PLAINS: 4,
+  FOREST: 5,
+  DENSE_FOREST: 6,
+  JUNGLE: 7,
+  SAVANNA: 8,
+  DESERT: 9,
+  BADLANDS: 10,
+  SWAMP: 11,
+  TAIGA: 12,
+  MOUNTAIN: 13,
+  SNOWY_PEAK: 14,
+  TUNDRA: 15,
+  URBAN: 16,
+  FARMLAND: 17,
+};
+
+export const BIOME_NAMES = {
+  [BIOME.DEEP_OCEAN]: 'Deep Ocean',
+  [BIOME.OCEAN]: 'Ocean',
+  [BIOME.RIVER]: 'River / Lake',
+  [BIOME.BEACH]: 'Sandy Beach',
+  [BIOME.PLAINS]: 'Plains',
+  [BIOME.FOREST]: 'Oak Forest',
+  [BIOME.DENSE_FOREST]: 'Dark Forest',
+  [BIOME.JUNGLE]: 'Jungle',
+  [BIOME.SAVANNA]: 'Savanna Plateau',
+  [BIOME.DESERT]: 'Desert',
+  [BIOME.BADLANDS]: 'Badlands Mesa',
+  [BIOME.SWAMP]: 'Swamp',
+  [BIOME.TAIGA]: 'Taiga',
+  [BIOME.MOUNTAIN]: 'Stone Mountains',
+  [BIOME.SNOWY_PEAK]: 'Snowy Peaks',
+  [BIOME.TUNDRA]: 'Snowy Tundra',
+  [BIOME.URBAN]: 'Village / City',
+  [BIOME.FARMLAND]: 'Farmland',
+};
+
+// Authentic 2D Minecraft Map Colors [r, g, b] for BOTH 'biome' (Dynmap/Chunkbase) and 'paper' (Mojang item map)
+export const BIOME_COLORS_VIVID = {
+  [BIOME.DEEP_OCEAN]: [32, 64, 178],
+  [BIOME.OCEAN]: [52, 102, 224],
+  [BIOME.RIVER]: [64, 134, 244],
+  [BIOME.BEACH]: [232, 214, 132],
+  [BIOME.PLAINS]: [116, 179, 64],
+  [BIOME.FOREST]: [58, 128, 42],
+  [BIOME.DENSE_FOREST]: [36, 92, 30],
+  [BIOME.JUNGLE]: [46, 142, 36],
+  [BIOME.SAVANNA]: [158, 172, 74],
+  [BIOME.DESERT]: [224, 198, 118],
+  [BIOME.BADLANDS]: [186, 106, 62],
+  [BIOME.SWAMP]: [78, 108, 62],
+  [BIOME.TAIGA]: [62, 114, 72],
+  [BIOME.MOUNTAIN]: [132, 134, 138],
+  [BIOME.SNOWY_PEAK]: [242, 246, 250],
+  [BIOME.TUNDRA]: [222, 232, 238],
+  [BIOME.URBAN]: [166, 152, 132],
+  [BIOME.FARMLAND]: [134, 182, 66],
+};
+
+// Warm, authentic Mojang filled-map item palette (distinct from vibrant Biome World!)
+export const BIOME_COLORS_PAPER = {
+  [BIOME.DEEP_OCEAN]: [54, 72, 166],
+  [BIOME.OCEAN]: [72, 102, 206],
+  [BIOME.RIVER]: [88, 134, 224],
+  [BIOME.BEACH]: [232, 214, 152],
+  [BIOME.PLAINS]: [136, 178, 72],
+  [BIOME.FOREST]: [58, 132, 52],
+  [BIOME.DENSE_FOREST]: [40, 102, 40],
+  [BIOME.JUNGLE]: [46, 140, 44],
+  [BIOME.SAVANNA]: [168, 174, 86],
+  [BIOME.DESERT]: [228, 212, 144],
+  [BIOME.BADLANDS]: [182, 114, 72],
+  [BIOME.SWAMP]: [98, 120, 68],
+  [BIOME.TAIGA]: [74, 120, 74],
+  [BIOME.MOUNTAIN]: [142, 138, 126],
+  [BIOME.SNOWY_PEAK]: [244, 240, 228],
+  [BIOME.TUNDRA]: [224, 224, 212],
+  [BIOME.URBAN]: [164, 148, 122],
+  [BIOME.FARMLAND]: [152, 182, 76],
+};
+
+export function isTransparent(blockId) {
+  return (
+    blockId === BLOCK.AIR ||
+    blockId === BLOCK.WATER ||
+    blockId === BLOCK.DEEP_WATER ||
+    blockId === BLOCK.SWAMP_WATER ||
+    blockId === BLOCK.OAK_LEAVES ||
+    blockId === BLOCK.SPRUCE_LEAVES ||
+    blockId === BLOCK.JUNGLE_LEAVES ||
+    blockId === BLOCK.ACACIA_LEAVES ||
+    blockId === BLOCK.CACTUS
+  );
+}
+
+export function isWaterBlock(blockId) {
+  return (
+    blockId === BLOCK.WATER ||
+    blockId === BLOCK.DEEP_WATER ||
+    blockId === BLOCK.SWAMP_WATER
+  );
+}
+
+export function isCutoutBlock(blockId) {
+  return (
+    blockId === BLOCK.OAK_LEAVES ||
+    blockId === BLOCK.SPRUCE_LEAVES ||
+    blockId === BLOCK.JUNGLE_LEAVES ||
+    blockId === BLOCK.ACACIA_LEAVES
+  );
+}
+
+export function isOpaqueBlock(blockId) {
+  return blockId !== BLOCK.AIR && !isWaterBlock(blockId) && !isCutoutBlock(blockId);
+}
+
+// 3D World Scale Presets — each maps to a real-world tile zoom level & height curve
+export const SCALES = {
+  world: {
+    id: 'world',
+    label: 'WORLD',
+    zoom2d: 5,
+    spanDeg: 28,
+    demZoom: 5,
+    vecZoom: 5,
+    imgZoom: 5,
+    gridSize: 144,
+    heightCap: 38,
+    waterLevel: 4,
+    elevScale: 1.0,
+    treeDensity: 0.22,
+    cityDetail: 'cluster',
+    desc: 'Continental view (~3,000 km)',
+  },
+  region: {
+    id: 'region',
+    label: 'REGION',
+    zoom2d: 8,
+    spanDeg: 2.8,
+    demZoom: 8,
+    vecZoom: 8,
+    imgZoom: 8,
+    gridSize: 144,
+    heightCap: 34,
+    waterLevel: 4,
+    elevScale: 1.0,
+    treeDensity: 0.36,
+    cityDetail: 'cluster',
+    desc: 'State / mountain range (~300 km)',
+  },
+  district: {
+    id: 'district',
+    label: 'DISTRICT',
+    zoom2d: 10,
+    spanDeg: 0.55,
+    demZoom: 10,
+    vecZoom: 10,
+    imgZoom: 10,
+    gridSize: 144,
+    heightCap: 30,
+    waterLevel: 4,
+    elevScale: 1.0,
+    treeDensity: 0.42,
+    cityDetail: 'town',
+    desc: 'District / valley (~60 km)',
+  },
+  city: {
+    id: 'city',
+    label: 'CITY',
+    zoom2d: 13,
+    spanDeg: 0.08,
+    demZoom: 13,
+    vecZoom: 13,
+    imgZoom: 13,
+    gridSize: 144,
+    heightCap: 36,
+    waterLevel: 4,
+    elevScale: 0.85,
+    treeDensity: 0.32,
+    cityDetail: 'buildings',
+    desc: 'Real building footprints (~9 km)',
+  },
+  close: {
+    id: 'close',
+    label: 'CLOSE',
+    zoom2d: 14,
+    spanDeg: 0.022,
+    demZoom: 14,
+    vecZoom: 14,
+    imgZoom: 14,
+    gridSize: 136,
+    heightCap: 42,
+    waterLevel: 4,
+    elevScale: 0.75,
+    treeDensity: 0.28,
+    cityDetail: 'buildings',
+    desc: 'Street-level blocks (~2.5 km)',
+  },
+};
+
+// Curated Real-World Presets (India + Maharashtra + Sinnar + Mumbai + Iconic Earth Biomes)
+export const PRESETS = [
+  {
+    id: 'maharashtra',
+    name: 'Maharashtra',
+    short: 'MAHARASHTRA',
+    lat: 19.38,
+    lon: 73.55,
+    scale: 'region',
+    zoom2d: 8,
+    icon: '⛰',
+    hint: 'Arabian Sea, Mumbai, Western Ghats & Sinnar',
+  },
+  {
+    id: 'sinnar',
+    name: 'Sinnar',
+    short: 'SINNAR',
+    lat: 19.845,
+    lon: 73.998,
+    scale: 'city',
+    zoom2d: 13,
+    icon: '🏘',
+    hint: 'Sinnar town, roads, buildings & hills',
+  },
+  {
+    id: 'mumbai',
+    name: 'Mumbai',
+    short: 'MUMBAI',
+    lat: 18.96,
+    lon: 72.82,
+    scale: 'city',
+    zoom2d: 13,
+    icon: '🏙',
+    hint: 'South Mumbai coast, skyline & bay',
+  },
+  {
+    id: 'india',
+    name: 'India',
+    short: 'INDIA',
+    lat: 21.8,
+    lon: 78.9,
+    scale: 'world',
+    zoom2d: 5,
+    icon: '🗺',
+    hint: 'Himalayas, Thar Desert, plains & oceans',
+  },
+  {
+    id: 'himalayas',
+    name: 'Mt. Everest',
+    short: 'EVEREST',
+    lat: 27.9881,
+    lon: 86.925,
+    scale: 'district',
+    zoom2d: 10,
+    icon: '🏔',
+    hint: 'Epic snowy stone peaks of the Himalayas',
+  },
+  {
+    id: 'thar',
+    name: 'Thar Desert',
+    short: 'THAR',
+    lat: 26.9157,
+    lon: 70.9083,
+    scale: 'district',
+    zoom2d: 10,
+    icon: '🏜',
+    hint: 'Golden sand dunes around Jaisalmer',
+  },
+  {
+    id: 'kerala',
+    name: 'Kerala',
+    short: 'KERALA',
+    lat: 9.75,
+    lon: 76.48,
+    scale: 'district',
+    zoom2d: 10,
+    icon: '🌴',
+    hint: 'Backwaters, rivers & lush jungle',
+  },
+  {
+    id: 'alps',
+    name: 'Swiss Alps',
+    short: 'ALPS',
+    lat: 45.9765,
+    lon: 7.6585,
+    scale: 'district',
+    zoom2d: 10,
+    icon: '❄',
+    hint: 'Matterhorn alpine peaks & pine forests',
+  },
+  {
+    id: 'canyon',
+    name: 'Grand Canyon',
+    short: 'CANYON',
+    lat: 36.1069,
+    lon: -112.1129,
+    scale: 'district',
+    zoom2d: 11,
+    icon: ' Canyon',
+    hint: 'Terracotta mesas & Colorado River',
+  },
+];
+
+// Clean up icon label for canyon
+PRESETS[8].icon = '🪨';
+
+// Curated major landmarks for clean floating pins in 3D & 2D when zoomed appropriately
+export const KNOWN_LANDMARKS = [
+  { name: 'SINNAR', lat: 19.845, lon: 73.998, minZoom: 7, maxZoom: 15, kind: 'town' },
+  { name: 'NASHIK', lat: 19.9975, lon: 73.7898, minZoom: 6, maxZoom: 14, kind: 'city' },
+  { name: 'MUMBAI', lat: 19.076, lon: 72.8777, minZoom: 4, maxZoom: 14, kind: 'city' },
+  { name: 'PUNE', lat: 18.5204, lon: 73.8567, minZoom: 6, maxZoom: 14, kind: 'city' },
+  { name: 'KALSUBAI PEAK', lat: 19.6012, lon: 73.7094, minZoom: 7, maxZoom: 13, kind: 'peak' },
+  { name: 'THANE', lat: 19.2183, lon: 72.9781, minZoom: 8, maxZoom: 13, kind: 'city' },
+  { name: 'NEW DELHI', lat: 28.6139, lon: 77.209, minZoom: 4, maxZoom: 12, kind: 'capital' },
+  { name: 'BENGALURU', lat: 12.9716, lon: 77.5946, minZoom: 4, maxZoom: 12, kind: 'city' },
+  { name: 'KOLKATA', lat: 22.5726, lon: 88.3639, minZoom: 4, maxZoom: 12, kind: 'city' },
+  { name: 'HYDERABAD', lat: 17.385, lon: 78.4867, minZoom: 4, maxZoom: 12, kind: 'city' },
+  { name: 'CHENNAI', lat: 13.0827, lon: 80.2707, minZoom: 4, maxZoom: 12, kind: 'city' },
+  { name: 'JAISALMER', lat: 26.9157, lon: 70.9083, minZoom: 5, maxZoom: 14, kind: 'city' },
+  { name: 'KOCHI', lat: 9.9312, lon: 76.2673, minZoom: 5, maxZoom: 14, kind: 'city' },
+  { name: 'MT. EVEREST', lat: 27.9881, lon: 86.925, minZoom: 4, maxZoom: 14, kind: 'peak' },
+  { name: 'MATTERHORN', lat: 45.9765, lon: 7.6585, minZoom: 6, maxZoom: 14, kind: 'peak' },
+  { name: 'INDIA', lat: 22.5, lon: 79.0, minZoom: 2, maxZoom: 5, kind: 'country' },
+  { name: 'MAHARASHTRA', lat: 19.3, lon: 75.5, minZoom: 5, maxZoom: 7, kind: 'state' },
+  { name: 'ARABIAN SEA', lat: 17.5, lon: 68.5, minZoom: 3, maxZoom: 8, kind: 'water' },
+  { name: 'BAY OF BENGAL', lat: 15.0, lon: 87.5, minZoom: 3, maxZoom: 7, kind: 'water' },
+  { name: 'HIMALAYAS', lat: 29.2, lon: 83.5, minZoom: 4, maxZoom: 7, kind: 'peak' },
+  { name: 'THAR DESERT', lat: 26.8, lon: 71.2, minZoom: 4, maxZoom: 7, kind: 'desert' },
+];
